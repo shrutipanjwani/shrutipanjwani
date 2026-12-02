@@ -8,7 +8,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -28,12 +28,13 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['Geist', 'Arial', 'sans-serif'],
+                        display: ['Instrument Serif', 'Georgia', 'serif'],
                     },
                     colors: {
-                        background: '#000000', 
-                        muted: '#888888',
-                        accent: '#ffffff',
+                        background: '#141413',
+                        muted: '#a09e96',
+                        accent: '#e9e7e1',
                     }
                 }
             }
@@ -51,14 +52,16 @@
         }
 
         body {
-            background-color: #000000;
-            color: #ffffff;
+            background-color: #141413;
+            color: #a09e96;
+            font-family: 'Geist', Arial, sans-serif;
+            color-scheme: dark;
             overflow-x: hidden;
         }
 
         /* Hide scrollbar */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-track { background: #141413; }
         ::-webkit-scrollbar-thumb { background: #333; }
         
         .image-grayscale {
@@ -71,17 +74,58 @@
 
         /* Dotted underline utility - applied to specific spans */
         .link-underline {
-            border-bottom: 1px dotted rgba(255, 255, 255, 0.6);
+            border-bottom: 1px dotted rgba(233, 231, 225, 0.6);
             padding-bottom: 1px;
             transition: border-color 0.2s ease;
         }
         .link-underline:hover {
-            border-bottom: 1px dotted rgba(255, 255, 255, 1);
+            border-bottom: 1px dotted rgba(233, 231, 225, 1);
         }
         
+        body strong { color: #e9e7e1; font-weight: 500; }
+        body a { color: #e9e7e1; }
+
         /* Ensure links inside text don't break flow */
         a { display: inline-flex; align-items: center; vertical-align: baseline;}
+
+        .blog-preview-link { position: relative; }
+        .blog-hover-preview {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            width: 200px;
+            max-width: none;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #3b3a36;
+            box-shadow: 0 12px 32px rgba(0,0,0,.35);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-50%) scale(.96);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .blog-preview-link:hover .blog-hover-preview,
+        .blog-preview-link:focus-visible .blog-hover-preview {
+            opacity: .9;
+            visibility: visible;
+            transform: translateY(-50%) scale(1);
+        }
+        .preview-commenda .blog-hover-preview { right: -52px; }
+        .basics-copy { position: relative; }
+        .preview-basics { position: static; }
+        .preview-basics .blog-hover-preview { right: 20px; object-position: center 70%; }
+        @media (max-width: 1023px) {
+            .blog-hover-preview { right: 0; top: 50%; transform: translateY(-50%) scale(.96); }
+            .blog-preview-link:hover .blog-hover-preview,
+            .blog-preview-link:focus-visible .blog-hover-preview { transform: translateY(-50%) scale(1); }
+        }
+        @media (hover: none) { .blog-hover-preview { display: none; } }
+        @media (prefers-reduced-motion: reduce) { .blog-hover-preview { transition: none; } }
     </style>
+    <script src="/github-calendar.js" defer></script>
 </head>
 <body>
     <div id="root"></div>
@@ -108,13 +152,6 @@
             }
         };
 
-        // --- Component: Arrow Icon ---
-        const ArrowIcon = () => (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon" className="inline h-3 w-3 ml-1 -mt-0.5">
-                <path fillRule="evenodd" d="M8.25 3.75H19.5a.75.75 0 0 1 .75.75v11.25a.75.75 0 0 1-1.5 0V6.31L5.03 20.03a.75.75 0 0 1-1.06-1.06L17.69 5.25H8.25a.75.75 0 0 1 0-1.5Z" clipRule="evenodd"></path>
-            </svg>
-        );
-
         // --- Component: ScrambleText ---
         const ScrambleText = ({ children, className = "", autoStart = false }) => {
             const [text, setText] = useState(children);
@@ -128,7 +165,7 @@
                         if (index < pos) return baseText[index];
                         return chars[Math.floor(Math.random() * chars.length)];
                     }).join("");
-                    
+
                     setText(scrambled);
                     pos += 1/3; 
                     if (pos >= baseText.length) {
@@ -161,16 +198,16 @@
         // --- Component: ListItem ---
         const ListItem = ({ number, title, subtitle, meta, link }) => (
             <motion.div variants={itemVariants} className="mb-12 group">
-                <div className="text-muted mb-2 text-sm font-mono">
+                <div className="text-muted mb-2 text-sm font-sans">
                     {number}
                 </div>
                 <div className="mb-2">
                    {/* We assume 'title' is passed as a complete JSX object if it needs complex linking */}
                    {typeof title === 'string' ? (
                        link ? (
-                           <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-gray-300 transition-colors inline-flex items-center gap-1 group/link">
+                           <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors inline-flex items-center gap-1 group/link">
                                <span className="link-underline"><ScrambleText>{title}</ScrambleText></span>
-                               <span className="opacity-50 transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform duration-300"><ArrowIcon /></span>
+
                            </a>
                        ) : (
                            <span className="">{title}</span>
@@ -179,15 +216,15 @@
                        <span className="">{title}</span>
                    )}
                 </div>
-                
+
                 {subtitle && (
-                    <div className="text-sm leading-relaxed mb-2 text-gray-300">
+                    <div className="text-sm leading-relaxed mb-2 text-muted">
                         {subtitle}
                     </div>
                 )}
-                
+
                 {meta && (
-                    <div className="text-xs text-muted italic mt-1 font-mono">
+                    <div className="text-xs text-muted italic mt-1 font-sans">
                         {meta}
                     </div>
                 )}
@@ -197,20 +234,18 @@
         // --- Component: Sidebar Link ---
         const SidebarLink = ({ href, label }) => (
             <motion.li variants={itemVariants}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-gray-300 transition-all w-fit group">
+                <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-center hover:text-accent transition-all w-fit group">
                     <span className="link-underline"><ScrambleText>{label}</ScrambleText></span>
-                    <span className="opacity-50 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300">
-                        <ArrowIcon/>
-                    </span>
+
                 </a>
             </motion.li>
         );
 
         // --- Helper for Text Links ---
         const TextLink = ({ href, text }) => (
-             <a href={href} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center hover:text-white transition-colors">
+             <a href={href} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center hover:text-accent transition-colors">
                 <span className="link-underline"><ScrambleText>{text}</ScrambleText></span>
-                <span className="opacity-50 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"><ArrowIcon/></span>
+
             </a>
         );
 
@@ -218,32 +253,34 @@
         const App = () => {
             return (
                 <motion.div 
-                    className="min-h-screen font-mono p-6 md:p-12 lg:p-10 max-w-[1600px] mx-auto"
+                    className="min-h-screen font-sans p-6 md:p-12 lg:p-10 max-w-[1600px] mx-auto"
                     initial="hidden"
                     animate="visible"
                     variants={containerVariants}
                 >
-                    
+
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
                         
                         {/* LEFT COLUMN */}
-                        <div className="lg:col-span-4 flex flex-col gap-8">
+                        <div className="lg:col-span-3 flex flex-col gap-8">
                             
                             <motion.header variants={itemVariants} className="mb-2">
-                                <h1 className="text-4xl md:text-5xl italic font-serif text-white">
-                                    Shrutz <span className="text-xl not-italic"></span>
+                                <h1 className="text-4xl md:text-5xl font-display italic font-normal text-accent">
+                                    Shrutz
                                 </h1>
                             </motion.header>
 
                             {/* Bio */}
-                            <motion.div variants={itemVariants} className="text-sm leading-relaxed max-w-md">
-                                <p className="mb-6 block text-gray-200">
-                                    locked-in. building{" "}
-                                    <TextLink href="https://tradiant.ai/" text="tradiant.ai" />
+                            <motion.div variants={itemVariants} className="text-md leading-relaxed max-w-[320px]">
+                                <p className="mb-2 block text-muted">
+                                    locked in. a <strong>product engineer</strong> building <strong>backend systems and infrastructure in Go</strong>.
+                                </p>
+                                <p className="mb-6 block text-muted">
+                                    learning <strong>Rust</strong>, experimenting with <strong>RL, model training pipelines, and ML</strong>.
                                 </p>
                                 <p className="text-muted block">
-                                    📍 blr / sf / la <br/>
-                                    <a href="mailto:gm@shrutz.com" className="hover:text-white transition-colors inline-flex items-center mt-1">
+                                    📍 blr / sf <br/>
+                                    <a href="mailto:gm@shrutz.com" className="hover:text-accent transition-colors inline-flex items-center mt-1">
                                         <span className="link-underline"><ScrambleText>gm@shrutz.com</ScrambleText></span>
                                     </a>
                                 </p>
@@ -278,12 +315,12 @@
                         <div className="hidden lg:block lg:col-span-1"></div>
 
                         {/* RIGHT CONTENT AREA */}
-                        <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-12 pt-2"> 
+                        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-12 pt-2">
                             
-                            {/* CURRENTLY Column */}
+                            {/* RECENTLY Column */}
                             <div>
-                                <motion.h3 variants={itemVariants} className="text-xs font-bold mb-12 uppercase tracking-widest">
-                                    Currently
+                                <motion.h3 variants={itemVariants} className="text-[22px] font-display italic font-normal text-accent mb-10">
+                                    Recently
                                 </motion.h3>
                                 
                                 <ListItem 
@@ -291,11 +328,22 @@
                                     // Title split: Static text + Scramble Link
                                     title={
                                         <span>
-                                            building <TextLink href="https://tradiant.ai/" text="tradiant.ai" />
+                                            co-founder and CTO @ <TextLink href="https://tradiant.ai/" text="tradiant.ai" />
                                         </span>
                                     }
-                                    subtitle="ai-native perp brokerage and a trading os - changing how millions trade."
-                                    meta="since may 2025"
+                                    subtitle={
+                                        <div>
+                                            <p className="text-xs text-muted mb-4">May 2025 - Oct 2026</p>
+                                            <p className="mb-4">An <strong>agentic perpetuals brokerage</strong> and trading operating system.</p>
+                                            <ul className="list-disc pl-4 space-y-3">
+                                                <li>Built the agents, harness and workflows that turn a trader's instructions into actions and process <strong>200 million trade rows in milliseconds</strong>.</li>
+                                                <li>Built the research harness behind Tradiant Copilot's <strong>81.5% pass rate on CAIA</strong>, the Crypto AI Agent Benchmark. <a href="https://tradiant.ai/benchmark" target="_blank" rel="noopener noreferrer" className="link-underline">View results</a></li>
+                                                <li>Built dependable <strong>multi-venue brokerage execution</strong>, from connecting an account to placing orders and recovering safely when something goes wrong.</li>
+                                                <li>Owned architecture, APIs and trading interfaces, shipping <strong>400+ PRs a month</strong>, serving <strong>200+ serious traders in private beta</strong>.</li>
+                                                <li>Cut monthly infrastructure costs by <strong>40%</strong>, managed in <strong>Terraform</strong>. Reduced WebSocket latency to <strong>&lt;50 ms</strong>.</li>
+                                            </ul>
+                                        </div>
+                                    }
                                 />
 
                                 <ListItem 
@@ -303,7 +351,10 @@
                                     title="i write a lot"
                                     subtitle={
                                         <span>
-                                            journals, technical notes, threads. never published formally - catch some on <TextLink href="https://x.com/shrutipanjwani_" text="x" />
+                                            journals, technical notes, articles. catch some on <TextLink href="https://x.com/shrutipanjwani_" text="X" />
+                                            <a href="/blogs/" className="!block mt-4 text-accent link-underline w-fit"><ScrambleText>blogs</ScrambleText></a>
+                                            <a href="/blogs/the-go-concurrency-lesson-i-learned-building-a-50ms-100fps-trading-terminal/" className="blog-preview-link !block mt-5 text-accent hover:text-accent leading-relaxed">The Go concurrency lesson I learned building a &lt;50ms, 100fps trading terminal<img className="blog-hover-preview" src="/blogs/assets/trading-terminal-cover.png" alt="" aria-hidden="true" width="200" height="150" /></a>
+                                            <span className="block text-xs text-muted mt-2">Nov 25, 2026 · Go / systems</span>
                                         </span>
                                     }
                                 />
@@ -311,7 +362,7 @@
 
                             {/* PAST LIFE Column */}
                             <div>
-                                <motion.h3 variants={itemVariants} className="text-xs font-bold mb-12 uppercase tracking-widest">
+                                <motion.h3 variants={itemVariants} className="text-[22px] font-display italic font-normal text-accent mb-10">
                                     Past Life
                                 </motion.h3>
                                 
@@ -323,40 +374,57 @@
                                         </span>
                                     }
                                     subtitle={
-                                        <span>
-                                            17k+ subscriber newsletter, built Basics by coinbasics featured on <TextLink href="https://www.coinbase.com/en-in/developer-platform/discover/launches/builder-grants-round2-recipients#Basics" text="coinbase" />. started @ 19, pivoted to tradiant.ai to chase harder problems.
-                                        </span>
+                                        <div>
+                                            <p className="text-xs text-muted mb-4">Dec 2023 - Dec 2024</p>
+                                            <p className="basics-copy"><strong>17k+ newsletter subscribers</strong>, <span className="blog-preview-link preview-basics" tabIndex="0">built Basics - a gamified guide to all things onchain, <strong>won Based India</strong>, <strong>Base batches 001</strong>, featured on <TextLink href="https://www.coinbase.com/en-in/developer-platform/discover/launches/builder-grants-round2-recipients#Basics" text="Coinbase" />.<img className="blog-hover-preview" src="/assets/basics-based-india.jpg" alt="" aria-hidden="true" width="200" height="150" /></span> Pivoted to Tradiant to chase harder problems.</p>
+                                        </div>
                                     }
                                 />
 
-                                <ListItem 
+                                <ListItem
                                     number="02"
+                                    title={<span>full stack engineer @ <TextLink href="https://cryptonary.com/" text="cryptonary" /></span>}
+                                    subtitle={
+                                        <div>
+                                            <p className="text-xs text-muted mb-4">Contract · 2023</p>
+                                            <p>Built <strong>quantitative tools for traders</strong> on a platform with approximately <strong>40,000 active users</strong>.</p>
+                                        </div>
+                                    }
+                                />
+
+                                <ListItem
+                                    number="03"
                                     title={
                                         <span>
                                             founding engineer @ <TextLink href="https://www.commenda.io/" text="commenda" />
                                         </span>
                                     }
-                                    subtitle="built global compliance tools with a cracked team. started @ 18, stepped back to do something of my own."
-                                    meta="(2022-23) - now raised $10m seed"
+                                    subtitle={
+                                        <div>
+                                            <p className="text-xs text-muted mb-4">Oct 2022 - Apr 2023</p>
+                                            <p><span className="blog-preview-link preview-commenda" tabIndex="0">Joined commenda @ 18. Built <strong>global compliance software</strong> to<img className="blog-hover-preview" src="/assets/commenda.jpg" alt="" aria-hidden="true" width="200" height="150" /></span> simplify domestic and cross-border business operations. It now serves companies across <strong>80+ countries</strong>.</p>
+                                        </div>
+                                    }
                                 />
 
                                 <ListItem 
-                                    number="03"
+                                    number="04"
                                     title={
                                         <span>
-                                            won national tech competition twice
+                                            awards @ <TextLink href="https://www.linkedin.com/feed/update/urn:li:activity:6930469018499715072/" text="indiaskills" />
                                         </span>
                                     }
                                     subtitle={
-                                        <span>
-                                            built software in 3 hours, no internet, no ai @ 16, felicitated by indian government. @{" "}
-                                            <TextLink href="https://www.linkedin.com/feed/update/urn:li:activity:6930469018499715072/" text="indiaskills" />
-                                        </span>
+                                        <div>
+                                            <p className="blog-preview-link mb-1" tabIndex="0"><strong>Medallion of Excellence</strong>, Web Technologies Nationals <span className="text-muted">2024</span><img className="blog-hover-preview" src="/assets/indiaskills-2024.jpg" alt="" aria-hidden="true" width="200" height="150" /></p>
+                                            <p className="blog-preview-link mb-1" tabIndex="0"><strong>Silver Medal</strong>, Web Technologies Nationals <span className="text-muted">2022</span><img className="blog-hover-preview" src="/assets/indiaskills-2022.jpg" alt="" aria-hidden="true" width="200" height="150" /></p>
+                                            <p>3 hours, no internet, no AI. felicitated by Indian government.</p>
+                                        </div>
                                     }
                                 />
 
                                 {/* <ListItem 
-                                    number="04"
+                                    number="05"
                                     title="independent contractor"
                                     subtitle={
                                         <span>
@@ -366,22 +434,27 @@
                                 /> */}
 
                                 <ListItem 
-                                    number="04"
+                                    number="05"
                                     title={
                                         <span>
-                                            studied cs @ <TextLink href="https://www.iu.org/" text="iu" />
+                                            <strong>bsc computer science</strong> @ <TextLink href="https://www.iu.org/" text="iu" />
                                         </span>
                                     }
-                                    subtitle="self distance learning"
-                                    meta="(2022-2025)"
+                                    subtitle={
+                                        <div>
+                                            <p className="text-xs text-muted mb-4">2022 - 2025</p>
+                                            <p>Self distance learning</p>
+                                        </div>
+                                    }
                                 />
                             </div>
                         </div>
 
                     </div>
-                    
+
                     <motion.footer variants={itemVariants} className="mt-24 text-xs text-muted">
-                     &copy; {new Date().getFullYear()} Shrutz.
+                        <github-calendar></github-calendar>
+                        <p className="text-center mt-12">&copy; {new Date().getFullYear()} Shrutz.</p>
                     </motion.footer>
                 </motion.div>
             );
